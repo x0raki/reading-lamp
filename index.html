@@ -30,10 +30,16 @@
 
       <section class="booster" aria-labelledby="sessionTitle">
         <div class="lamp-ring" data-state="idle">
+          <div class="progress-ring" aria-hidden="true"></div>
           <div class="ticks" aria-hidden="true"></div>
           <p class="session-label" id="sessionTitle">しずかに、灯して読む時間</p>
           <p class="timer" id="timer">25:00</p>
           <p class="session-note" id="sessionNote">終わりは小さく知らせます</p>
+          <div class="breath-dots" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
         </div>
 
         <form class="controls" id="sessionForm">
@@ -41,70 +47,43 @@
             <legend>読む前の入り方を選ぶ</legend>
             <label class="mode">
               <input type="radio" name="mode" value="settle" data-minutes="10" checked />
-              <span class="mode-dot" aria-hidden="true"></span>
+              <span class="mode-icon" aria-hidden="true">
+                <span class="moon"></span>
+              </span>
               <span class="mode-copy">
-                <span>しずかに入る</span>
-                <small>呼吸を整えて、心を静める</small>
+                <span>10</span>
+                <small>min</small>
               </span>
             </label>
             <label class="mode">
               <input type="radio" name="mode" value="short" data-minutes="15" />
-              <span class="mode-dot mode-dot-sun" aria-hidden="true"></span>
+              <span class="mode-icon" aria-hidden="true">
+                <span class="sun"></span>
+              </span>
               <span class="mode-copy">
-                <span>少しだけ読む</span>
-                <small>短い時間で、気軽に読む</small>
+                <span>15</span>
+                <small>min</small>
               </span>
             </label>
             <label class="mode">
               <input type="radio" name="mode" value="deep" data-minutes="25" />
-              <span class="mode-dot mode-dot-ring" aria-hidden="true"></span>
+              <span class="mode-icon" aria-hidden="true">
+                <span class="rings"></span>
+              </span>
               <span class="mode-copy">
-                <span>深く読む</span>
-                <small>まとまった時間で、深く読む</small>
+                <span>25</span>
+                <small>min</small>
               </span>
             </label>
           </fieldset>
 
-          <label class="intention">
-            <span>今日の一冊に入る前に</span>
-            <input id="intention" type="text" autocomplete="off" placeholder="どんな気持ちで読み始めますか？（任意）" />
-          </label>
-
           <div class="actions">
             <button class="primary" type="submit" id="startButton">灯す</button>
             <button class="secondary" type="button" id="closeButton">閉じる</button>
+            <button class="secondary share-button" type="button" id="shareButton" aria-label="𝕏で共有" title="𝕏で共有" hidden>𝕏</button>
           </div>
         </form>
 
-        <section class="breathing" aria-label="深呼吸して、ここに戻る">
-          <h2>深呼吸して、ここに戻る</h2>
-          <div class="breathing-list">
-            <article>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 13c3-3 6-3 9 0s6 3 9 0" />
-                <path d="M4 18c2-2 4-2 6 0" />
-              </svg>
-              <p>吸って、今ここに気づく</p>
-              <small>ゆっくり鼻から、4秒かけて吸う</small>
-            </article>
-            <article>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="7" />
-                <path d="M12 8v4l2.5 2.5" />
-              </svg>
-              <p>とめて、静けさを感じる</p>
-              <small>4秒だけ、そのままにする</small>
-            </article>
-            <article>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M20 11c-3 3-6 3-9 0s-5-3-7 0" />
-                <path d="M20 16c-2 2-4 2-6 0" />
-              </svg>
-              <p>吐いて、余白をつくる</p>
-              <small>口から、6秒かけてやさしく吐く</small>
-            </article>
-          </div>
-        </section>
       </section>
     </main>
 

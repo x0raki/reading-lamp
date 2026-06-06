@@ -2,39 +2,37 @@ const timer = document.querySelector("#timer");
 const form = document.querySelector("#sessionForm");
 const startButton = document.querySelector("#startButton");
 const closeButton = document.querySelector("#closeButton");
+const shareButton = document.querySelector("#shareButton");
 const soundButton = document.querySelector("#soundButton");
 const sessionNote = document.querySelector("#sessionNote");
 const lampRing = document.querySelector(".lamp-ring");
-const intention = document.querySelector("#intention");
 const modeInputs = Array.from(document.querySelectorAll('input[name="mode"]'));
 
 const modeCopy = {
   settle: {
-    minutes: 25,
-    idle: "終わりは小さく知らせます",
-    running: "本に入るための灯りがついています",
-    done: "ここで、静かに閉じます",
+    idle: "小さく知らせます",
+    running: "灯っています",
+    done: "閉じました",
   },
   short: {
-    minutes: 10,
-    idle: "少しだけ読む時間を灯します",
-    running: "短い読書時間をそっと支えています",
-    done: "少し読めた時間を、そのまま置きます",
+    idle: "少しだけ",
+    running: "灯っています",
+    done: "読めました",
   },
   deep: {
-    minutes: 40,
-    idle: "深く読む時間を静かに始めます",
-    running: "灯りを落とさず、ページのそばにいます",
-    done: "読書時間を閉じます",
+    idle: "深く読む",
+    running: "灯っています",
+    done: "閉じました",
   },
 };
 
 let selectedMode = "settle";
-let totalSeconds = modeCopy[selectedMode].minutes * 60;
+let totalSeconds = 0;
 let remainingSeconds = totalSeconds;
 let intervalId = null;
 let running = false;
 let soundEnabled = false;
+let shareSeconds = 0;
 
 function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60).toString().padStart(2, "0");
@@ -45,6 +43,8 @@ function formatTime(seconds) {
 function render() {
   timer.textContent = formatTime(remainingSeconds);
   lampRing.dataset.state = running ? "running" : "idle";
+  const elapsedRatio = totalSeconds ? (totalSeconds - remainingSeconds) / totalSeconds : 0;
+  lampRing.style.setProperty("--progress", `${Math.max(0, Math.min(1, elapsedRatio)) * 360}deg`);
   startButton.textContent = running ? "一息つく" : remainingSeconds === totalSeconds ? "灯す" : "また灯す";
 }
 
@@ -52,15 +52,43 @@ function selectedModeInput() {
   return modeInputs.find((input) => input.checked) ?? modeInputs[0];
 }
 
+function elapsedSeconds() {
+  return Math.max(0, totalSeconds - remainingSeconds);
+}
+
 function resetSession(mode = selectedMode) {
   selectedMode = mode;
-  totalSeconds = modeCopy[selectedMode].minutes * 60;
+  totalSeconds = Number(selectedModeInput().dataset.minutes) * 60;
   remainingSeconds = totalSeconds;
   running = false;
   clearInterval(intervalId);
   intervalId = null;
+  shareSeconds = 0;
+  shareButton.hidden = true;
   sessionNote.textContent = modeCopy[selectedMode].idle;
   render();
+}
+
+function showShareButton(seconds) {
+  shareSeconds = seconds;
+  shareButton.hidden = shareSeconds <= 0;
+}
+
+function shareToX() {
+  const minutes = Math.max(1, Math.round(shareSeconds / 60));
+  const text = shareSeconds < 60
+    ? "読書灯で少し読みました。"
+    : `読書灯で${minutes}分読みました。`;
+  const pageUrl = window.location.protocol === "file:"
+    ? "https://x0raki.github.io/reading-lamp/"
+    : window.location.href;
+  const params = new URLSearchParams({
+    text,
+    url: pageUrl,
+    hashtags: "読書灯",
+  });
+  const shareUrl = `https://twitter.com/intent/tweet?${params.toString()}`;
+  window.open(shareUrl, "_blank", "noopener,noreferrer");
 }
 
 function softChime() {
@@ -86,6 +114,7 @@ function finishSession() {
   remainingSeconds = 0;
   sessionNote.textContent = modeCopy[selectedMode].done;
   startButton.textContent = "もう一度";
+  showShareButton(totalSeconds);
   lampRing.dataset.state = "idle";
   softChime();
 }
@@ -109,24 +138,27 @@ form.addEventListener("submit", (event) => {
 
   running = !running;
   clearInterval(intervalId);
+  shareButton.hidden = true;
 
   if (running) {
-    sessionNote.textContent = intention.value.trim()
-      ? `「${intention.value.trim()}」をそばに置いて読みます`
-      : modeCopy[selectedMode].running;
+    sessionNote.textContent = modeCopy[selectedMode].running;
     intervalId = window.setInterval(tick, 1000);
   } else {
-    sessionNote.textContent = "ページから少し目を離します";
+    sessionNote.textContent = "ひと休み";
+    showShareButton(elapsedSeconds());
   }
 
   render();
 });
 
 closeButton.addEventListener("click", () => {
+  const currentElapsedSeconds = elapsedSeconds();
   resetSession(selectedMode);
-  intention.value = "";
-  sessionNote.textContent = "読書時間を静かに閉じました";
+  sessionNote.textContent = "閉じました";
+  showShareButton(currentElapsedSeconds);
 });
+
+shareButton.addEventListener("click", shareToX);
 
 soundButton.addEventListener("click", () => {
   soundEnabled = !soundEnabled;
@@ -135,7 +167,7 @@ soundButton.addEventListener("click", () => {
     "aria-label",
     soundEnabled ? "終了音はオン" : "終了音はオフ",
   );
-  sessionNote.textContent = soundEnabled ? "終了音を小さく入れました" : "終了音を切りました";
+  sessionNote.textContent = soundEnabled ? "音あり" : "音なし";
 });
 
 modeInputs.forEach((input) => {
