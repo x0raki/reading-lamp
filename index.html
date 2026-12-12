@@ -14,85 +14,39 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <main class="app" aria-live="polite">
-      <header class="topbar">
-        <a class="brand" href="#" aria-label="読書灯">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" role="img">
-              <path d="M16 4 9 10v15h14V10l-7-6Z" />
-              <path d="M12 14h8M12 19h8M7 25h18M10 29h12" />
-              <path d="M16 4v25" />
-            </svg>
-          </span>
-          <span>読書灯</span>
-        </a>
-        <button class="icon-button" type="button" id="soundButton" aria-pressed="false" aria-label="終了音はオフ" title="終了音">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M18 9a6 6 0 0 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
-            <path d="M10 20a2 2 0 0 0 4 0" />
+    <header>
+      <h1><img src="./favicon.svg" alt="" width="40">読書灯</h1>
+      <button id="sound" type="button" aria-label="終了音" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 9a6 6 0 0 0-12 0c0 6-2 7-2 7h16s-2-1-2-7M10 20a2 2 0 0 0 4 0"/>
+          <path class="slash" d="M3 21 21 3"/>
+        </svg>
+        終了音 <span>オフ</span>
+      </button>
+    </header>
+    <main data-state="idle">
+      <img class="lamp" src="./lamp.webp" alt="">
+      <div id="timer" role="timer" aria-label="残り時間">10:00</div>
+      <form>
+        <fieldset>
+          <legend>読書時間</legend>
+          <label><input type="radio" name="minutes" value="10" checked><span>10<small>分</small></span></label>
+          <label><input type="radio" name="minutes" value="15"><span>15<small>分</small></span></label>
+          <label><input type="radio" name="minutes" value="25"><span>25<small>分</small></span></label>
+        </fieldset>
+        <div role="status"></div>
+        <button id="start" type="submit">
+          <svg viewBox="0 0 32 20" aria-hidden="true">
+            <path d="M1 18h6a9 9 0 0 1 18 0h6M16 1v4M8 3l2 4M24 3l-2 4M3 9l3 2M29 9l-3 2"/>
           </svg>
+          <span>灯す</span>
         </button>
-      </header>
-
-      <section class="booster" aria-labelledby="sessionTitle">
-        <div class="lamp-ring" data-state="idle">
-          <div class="progress-ring" aria-hidden="true"></div>
-          <div class="ticks" aria-hidden="true"></div>
-          <p class="session-label" id="sessionTitle">しずかに、灯して読む時間</p>
-          <p class="timer" id="timer">25:00</p>
-          <p class="session-note" id="sessionNote">終わりは小さく知らせます</p>
-          <div class="breath-dots" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-          </div>
+        <div class="actions">
+          <button type="button" id="end" hidden>終了</button>
+          <button type="button" id="share" hidden>𝕏 で共有</button>
         </div>
-
-        <form class="controls" id="sessionForm">
-          <fieldset class="modes">
-            <legend>読む前の入り方を選ぶ</legend>
-            <label class="mode">
-              <input type="radio" name="mode" value="settle" data-minutes="10" checked />
-              <span class="mode-icon" aria-hidden="true">
-                <span class="moon"></span>
-              </span>
-              <span class="mode-copy">
-                <span>10</span>
-                <small>min</small>
-              </span>
-            </label>
-            <label class="mode">
-              <input type="radio" name="mode" value="short" data-minutes="15" />
-              <span class="mode-icon" aria-hidden="true">
-                <span class="sun"></span>
-              </span>
-              <span class="mode-copy">
-                <span>15</span>
-                <small>min</small>
-              </span>
-            </label>
-            <label class="mode">
-              <input type="radio" name="mode" value="deep" data-minutes="25" />
-              <span class="mode-icon" aria-hidden="true">
-                <span class="rings"></span>
-              </span>
-              <span class="mode-copy">
-                <span>25</span>
-                <small>min</small>
-              </span>
-            </label>
-          </fieldset>
-
-          <div class="actions">
-            <button class="primary" type="submit" id="startButton">灯す</button>
-            <button class="secondary" type="button" id="closeButton">閉じる</button>
-            <button class="secondary share-button" type="button" id="shareButton" aria-label="𝕏で共有" title="𝕏で共有" hidden>𝕏</button>
-          </div>
-        </form>
-
-      </section>
+      </form>
     </main>
-
     <script src="./script.js"></script>
   </body>
 </html>
